@@ -266,7 +266,7 @@ namespace TSforgeCLI
             Logger.WriteLine("\t/siid <5/9> <group> <serial> <security>   Set Installation ID parameters independently of installed key. 5/9 argument specifies PKEY200[5/9] key algorithm.");
             Logger.WriteLine("\t/prod                                     Use SPP production key.");
             Logger.WriteLine("\t/test                                     Use SPP test key.");
-            Logger.WriteLine("\t/ver <version>                            Override the detected version. Available versions: vista, 7, 8m1, 8, blue, modern.");
+            Logger.WriteLine("\t/ver <version>                            Override the detected version. Available versions: vista, 7, 8m1, 8m2, 8, blue, modern.");
             Logger.WriteLine("\t<activation id>                           A specific activation ID. Useful if you want to activate specific addons like ESU.");
             Logger.WriteLine("\t/?                                        Display this help message.");
         }
@@ -278,6 +278,7 @@ namespace TSforgeCLI
                 case "vista": return PSVersion.Vista;
                 case "7": return PSVersion.Win7;
                 case "8m1": return PSVersion.Win8M1;
+                case "8m2": return PSVersion.Win8M2;
                 case "8": return PSVersion.Win8;
                 case "blue": return PSVersion.WinBlue;
                 case "modern": return PSVersion.WinModern;

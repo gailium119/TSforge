@@ -159,6 +159,7 @@ namespace LibTSforge.SPP
                         Environment.GetFolderPath(Environment.SpecialFolder.System),
                         "7B296FB0-376B-497e-B012-9C450E1B7327-*.C7483456-A289-439d-8115-601632D005A0")
                     .FirstOrDefault() ?? "";
+                case PSVersion.Win8M2:
                 default:
                     string psDir = Environment.ExpandEnvironmentVariables(
                         (string)Registry.GetValue(
@@ -216,6 +217,7 @@ namespace LibTSforge.SPP
                         @"ServiceProfiles\NetworkService\AppData\Roaming\Microsoft\SoftwareProtectionPlatform\tokens.dat"
                     );
                 case PSVersion.Win8M1:
+                case PSVersion.Win8M2:
                 default:
                     string tokDir = Environment.ExpandEnvironmentVariables(
                         (string)Registry.GetValue(
@@ -269,6 +271,7 @@ namespace LibTSforge.SPP
                 case PSVersion.Win7:
                 case PSVersion.Win8M1:
                     return new PhysicalStoreWin7(psPath, production);
+                case PSVersion.Win8M2:
                 default:
                     return new PhysicalStoreModern(psPath, production, version);
             }
