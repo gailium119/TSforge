@@ -51,6 +51,7 @@ namespace LibTSforge.Crypto
             {
                 {PSVersion.Vista, 2},
                 {PSVersion.Win7, 5},
+                {PSVersion.Win8M1, 5},
                 {PSVersion.Win8, 1},
                 {PSVersion.WinBlue, 2},
                 {PSVersion.WinModern, 3}

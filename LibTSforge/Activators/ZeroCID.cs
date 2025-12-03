@@ -47,7 +47,7 @@ namespace LibTSforge.Activators
             string instId = SLApi.GetInstallationID(actId);
             Guid pkeyId = SLApi.GetInstalledPkeyID(actId);
 
-            if (version == PSVersion.Vista || version == PSVersion.Win7)
+            if (version == PSVersion.Vista || version == PSVersion.Win7 || version == PSVersion.Win8M1)
             {
                 Deposit(actId, instId);
             }
@@ -70,7 +70,7 @@ namespace LibTSforge.Activators
                 {
                     iidHash = CryptoUtils.SHA256Hash(Utils.EncodeString(instId)).Take(0x10).ToArray();
                 }
-                else if (version == PSVersion.Win7)
+                else if (version == PSVersion.Win7 || version == PSVersion.Win8M1)
                 {
                     iidHash = CryptoUtils.SHA256Hash(Utils.EncodeString(instId));
                 }
@@ -173,7 +173,7 @@ namespace LibTSforge.Activators
                 });
             }
 
-            if (version != PSVersion.Vista && version != PSVersion.Win7)
+            if (version != PSVersion.Vista && version != PSVersion.Win7 && version != PSVersion.Win8M1)
             {
                 Deposit(actId, instId);
             }

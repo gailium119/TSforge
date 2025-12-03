@@ -10,6 +10,7 @@ namespace LibTSforge
     {
         Vista,
         Win7,
+        Win8M1,
         Win8,
         WinBlue,
         WinModern
@@ -221,6 +222,7 @@ namespace LibTSforge
             if (build >= 9600) return PSVersion.WinModern;
             if (build >= 6000 && build <= 6003) return PSVersion.Vista;
             if (build >= 7600 && build <= 7602) return PSVersion.Win7;
+            if (build == 7850) return PSVersion.Win8M1;
             if (build == 9200) return PSVersion.Win8;
 
             throw new NotSupportedException("Unable to auto-detect version info");
