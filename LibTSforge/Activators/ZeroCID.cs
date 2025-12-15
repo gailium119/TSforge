@@ -47,7 +47,7 @@ namespace LibTSforge.Activators
             string instId = SLApi.GetInstallationID(actId);
             Guid pkeyId = SLApi.GetInstalledPkeyID(actId);
 
-            if (version == PSVersion.Vista || version == PSVersion.Win7 || version == PSVersion.Win8M1 || version == PSVersion.Win8M2)
+            if (version == PSVersion.Vista || version == PSVersion.Win7M1 || version == PSVersion.Win7M2 || version == PSVersion.Win7M3 || version == PSVersion.Win7 || version == PSVersion.Win8M1 || version == PSVersion.Win8M2M3)
             {
                 Deposit(actId, instId);
             }
@@ -70,7 +70,7 @@ namespace LibTSforge.Activators
                 {
                     iidHash = CryptoUtils.SHA256Hash(Utils.EncodeString(instId)).Take(0x10).ToArray();
                 }
-                else if (version == PSVersion.Win7 || version == PSVersion.Win8M1 || version == PSVersion.Win8M2)
+                else if (version == PSVersion.Win7M1 || version == PSVersion.Win7M2 || version == PSVersion.Win7M3 || version == PSVersion.Win7 || version == PSVersion.Win8M1 || version == PSVersion.Win8M2M3)
                 {
                     iidHash = CryptoUtils.SHA256Hash(Utils.EncodeString(instId));
                 }
@@ -80,6 +80,10 @@ namespace LibTSforge.Activators
                 }
 
                 string key = string.Format("SPPSVC\\{0}\\{1}", appId, actId);
+                if (version == PSVersion.Win7M1 || version == PSVersion.Win7M2)
+                {
+                    key = "SPPSVC";
+                }
                 PSBlock keyBlock = store.GetBlock(key, pkeyId.ToString());
 
                 if (keyBlock == null)
@@ -119,7 +123,7 @@ namespace LibTSforge.Activators
                     shortauth |= (ulong)group << 41;
                     pkeyData = BitConverter.GetBytes(shortauth);
                 }
-                else if (version == PSVersion.Win7)
+                else if (version == PSVersion.Win7M1 || version == PSVersion.Win7M2 || version == PSVersion.Win7M3 || version == PSVersion.Win7)
                 {
                     pkeyData = pkb.GetBlock("SppPkeyShortAuthenticator").Value;
                 }
@@ -173,7 +177,7 @@ namespace LibTSforge.Activators
                 });
             }
 
-            if (version != PSVersion.Vista && version != PSVersion.Win7 && version != PSVersion.Win8M1 && version != PSVersion.Win8M2)
+            if (version != PSVersion.Vista && version != PSVersion.Win7M1 && version != PSVersion.Win7M2 && version != PSVersion.Win7M3 && version != PSVersion.Win7 && version != PSVersion.Win8M1 && version != PSVersion.Win8M2M3)
             {
                 Deposit(actId, instId);
             }

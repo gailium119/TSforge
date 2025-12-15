@@ -55,7 +55,7 @@ namespace LibTSforge.Modifiers
                     Upgrade = false
                 };
 
-                string blockName = version == PSVersion.Win7 ? "SppPkeyShortAuthenticator" : "SppPkeyPhoneActivationData";
+                string blockName = (version == PSVersion.Win7 || version == PSVersion.Win7M1 || version == PSVersion.Win7M2 || version == PSVersion.Win7M3)  ? "SppPkeyShortAuthenticator" : "SppPkeyPhoneActivationData";
                 pkb.SetBlock(blockName, pkey.GetPhoneData(version));
                 store.SetBlock(key, pkeyId.ToString(), pkb.Serialize());
             }

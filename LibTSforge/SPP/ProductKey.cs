@@ -242,7 +242,7 @@ namespace LibTSforge.SPP
 
         public byte[] GetPhoneData(PSVersion version)
         {
-            if (version == PSVersion.Win7)
+            if (version == PSVersion.Win7M1 || version == PSVersion.Win7M2 || version == PSVersion.Win7M3 || version == PSVersion.Win7)
             {
                 ulong shortauth = ((ulong)Group << 41) | (Security << 31) | ((ulong)Serial << 1) | (Upgrade ? (ulong)1 : 0);
                 return BitConverter.GetBytes(shortauth);

@@ -18,7 +18,7 @@ namespace LibTSforge.Modifiers
                 {
                     DeleteFlag(store, "6BE8425B-E3CF-4e86-A6AF-5863E3DCB606");
                 }
-                else if (version == PSVersion.Win7 || version == PSVersion.Win8M1)
+                else if (version == PSVersion.Win7M1 || version == PSVersion.Win7M2 || version == PSVersion.Win7M3 || version == PSVersion.Win7 || version == PSVersion.Win8M1)
                 {
                     SetFlag(store, 0xA0001);
                 }

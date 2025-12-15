@@ -61,7 +61,7 @@ namespace LibTSforge.SPP
 
             Logger.WriteLine(string.Format("{0} stopped successfully.", svcName));
 
-            if (version == PSVersion.Vista && SPSys.IsSpSysRunning())
+            if ((version == PSVersion.Vista || version == PSVersion.Win7M1 || version == PSVersion.Win7M2 || version == PSVersion.Win7M3) && SPSys.IsSpSysRunning())
             {
                 Logger.WriteLine("Unloading spsys...");
 
@@ -126,7 +126,54 @@ namespace LibTSforge.SPP
 
                 Logger.WriteLine("slsvc started successfully.");
             }
+            else if (version == PSVersion.Win7M1 || version == PSVersion.Win7M2)
+            {
+                ServiceController sc;
 
+                try
+                {
+                    sc = new ServiceController("sppsvc");
+
+                    if (sc.Status == ServiceControllerStatus.Running)
+                        return;
+                }
+                catch (InvalidOperationException ex)
+                {
+                    throw new InvalidOperationException("Unable to access sppsvc: " + ex.Message);
+                }
+
+                Logger.WriteLine("Starting sppsvc...");
+
+                bool started = false;
+
+                for (int i = 0; started == false && i < 360; i++)
+                {
+                    try
+                    {
+                        if (sc.Status != ServiceControllerStatus.StartPending)
+                            sc.Start();
+
+                        sc.WaitForStatus(ServiceControllerStatus.Running, TimeSpan.FromMilliseconds(500));
+                    }
+                    catch (System.ServiceProcess.TimeoutException)
+                    {
+                        continue;
+                    }
+                    catch (InvalidOperationException ex)
+                    {
+                        Logger.WriteLine("Warning: Starting sppsvc failed, retrying. Details: " + ex.Message);
+                        System.Threading.Thread.Sleep(500);
+                        continue;
+                    }
+
+                    started = true;
+                }
+
+                if (!started)
+                    throw new System.TimeoutException("Failed to start sppsvc");
+
+                Logger.WriteLine("sppsvc started successfully.");
+            }
             SLApi.RefreshLicenseStatus();
         }
 
@@ -153,13 +200,16 @@ namespace LibTSforge.SPP
             switch (version)
             {
                 case PSVersion.Vista:
+                case PSVersion.Win7M1:
+                case PSVersion.Win7M2:
+                case PSVersion.Win7M3:
                 case PSVersion.Win7:
                 case PSVersion.Win8M1:
                     return Directory.GetFiles(
                         Environment.GetFolderPath(Environment.SpecialFolder.System),
                         "7B296FB0-376B-497e-B012-9C450E1B7327-*.C7483456-A289-439d-8115-601632D005A0")
                     .FirstOrDefault() ?? "";
-                case PSVersion.Win8M2:
+                case PSVersion.Win8M2M3:
                 default:
                     string psDir = Environment.ExpandEnvironmentVariables(
                         (string)Registry.GetValue(
@@ -211,13 +261,16 @@ namespace LibTSforge.SPP
                         Environment.ExpandEnvironmentVariables("%WINDIR%"),
                         @"ServiceProfiles\NetworkService\AppData\Roaming\Microsoft\SoftwareLicensing\tokens.dat"
                     );
+                case PSVersion.Win7M1:
+                case PSVersion.Win7M2:
+                case PSVersion.Win7M3:
                 case PSVersion.Win7:
                     return Path.Combine(
                         Environment.ExpandEnvironmentVariables("%WINDIR%"),
                         @"ServiceProfiles\NetworkService\AppData\Roaming\Microsoft\SoftwareProtectionPlatform\tokens.dat"
                     );
                 case PSVersion.Win8M1:
-                case PSVersion.Win8M2:
+                case PSVersion.Win8M2M3:
                 default:
                     string tokDir = Environment.ExpandEnvironmentVariables(
                         (string)Registry.GetValue(
@@ -268,10 +321,13 @@ namespace LibTSforge.SPP
             {
                 case PSVersion.Vista:
                     return new PhysicalStoreVista(psPath, production);
+                case PSVersion.Win7M1:
+                case PSVersion.Win7M2:
+                case PSVersion.Win7M3:
                 case PSVersion.Win7:
                 case PSVersion.Win8M1:
-                    return new PhysicalStoreWin7(psPath, production);
-                case PSVersion.Win8M2:
+                    return new PhysicalStoreWin7(psPath, production, version);
+                case PSVersion.Win8M2M3:
                 default:
                     return new PhysicalStoreModern(psPath, production, version);
             }

@@ -43,7 +43,7 @@ namespace LibTSforge.Activators
                 ulong time2 = (ulong)DateTime.UtcNow.ToFileTime();
                 ulong expiry = Constants.TimerMax;
 
-                if (version == PSVersion.Vista || version == PSVersion.Win7)
+                if (version == PSVersion.Vista || version == PSVersion.Win7M1 || version == PSVersion.Win7M2 || version == PSVersion.Win7M3 || version == PSVersion.Win7)
                 {
                     unknown = 0x800000000;
                     time1 = 0;
@@ -105,6 +105,9 @@ namespace LibTSforge.Activators
 
                     switch (version)
                     {
+                        case PSVersion.Win7M1:
+                        case PSVersion.Win7M2:
+                        case PSVersion.Win7M3:
                         case PSVersion.Win7:
                             kmsResp = Constants.KMSv4Response;
                             break;
@@ -191,7 +194,7 @@ namespace LibTSforge.Activators
                     new PSBlock
                     {
                         Type = BlockType.TIMER,
-                        Flags = (version == PSVersion.Win7) ? (uint)0 : 0x4,
+                        Flags = (version == PSVersion.Win7M1 || version == PSVersion.Win7M2 || version == PSVersion.Win7M3 || version == PSVersion.Win7) ? (uint)0 : 0x4,
                         KeyAsStr = key,
                         ValueAsStr = timerVal,
                         Data = kmsTimer.CastToArray()

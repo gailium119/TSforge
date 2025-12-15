@@ -27,7 +27,7 @@ namespace LibTSforge.Crypto
             byte[] hmacSig = decData.Skip(0x10).Take(0x14).ToArray(); // SHA-1 hash on Vista
             byte[] psData = decData.Skip(0x28).ToArray();
 
-            if (version != PSVersion.Vista)
+            if (version != PSVersion.Vista && version != PSVersion.Win7M1)
             {
                 if (!CryptoUtils.HMACVerify(hmacKey, psData, hmacSig))
                 {
@@ -50,9 +50,12 @@ namespace LibTSforge.Crypto
             Dictionary<PSVersion, int> versionTable = new Dictionary<PSVersion, int>
             {
                 {PSVersion.Vista, 2},
-                {PSVersion.Win7, 5},
+				{PSVersion.Win7M1, 3},
+				{PSVersion.Win7M2, 5},
+				{PSVersion.Win7M3, 5},
+				{PSVersion.Win7, 5},
                 {PSVersion.Win8M1, 5},
-                {PSVersion.Win8M2, 1},
+                {PSVersion.Win8M2M3, 1},
                 {PSVersion.Win8, 1},
                 {PSVersion.WinBlue, 2},
                 {PSVersion.WinModern, 3}
@@ -65,7 +68,7 @@ namespace LibTSforge.Crypto
 
             byte[] encAesKey = CryptoUtils.RSAEncrypt(rsaKey, aesKey);
             byte[] aesKeySig = CryptoUtils.RSASign(rsaKey, encAesKey);
-            byte[] hmacSig = version != PSVersion.Vista ? CryptoUtils.HMACSign(hmacKey, data) : CryptoUtils.SaltSHASum(hmacKey, data);
+            byte[] hmacSig = (version != PSVersion.Vista && version != PSVersion.Win7M1) ? CryptoUtils.HMACSign(hmacKey, data) : CryptoUtils.SaltSHASum(hmacKey, data);
 
             byte[] decData = { };
             decData = decData.Concat(hmacKey).Concat(hmacSig).Concat(BitConverter.GetBytes(0)).Concat(data).ToArray();

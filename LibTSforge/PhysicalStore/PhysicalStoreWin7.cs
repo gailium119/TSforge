@@ -110,6 +110,7 @@ namespace LibTSforge.PhysicalStore
         private readonly FileStream TSPrimary;
         private readonly FileStream TSSecondary;
         private readonly bool Production;
+        private readonly PSVersion Version;
 
         public byte[] Serialize()
         {
@@ -273,13 +274,13 @@ namespace LibTSforge.PhysicalStore
             }
         }
 
-        public PhysicalStoreWin7(string primaryPath, bool production)
+        public PhysicalStoreWin7(string primaryPath, bool production, PSVersion version)
         {
             TSPrimary = File.Open(primaryPath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
             TSSecondary = File.Open(primaryPath.Replace("-0.", "-1."), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
             Production = production;
-
-            Deserialize(PhysStoreCrypto.DecryptPhysicalStore(TSPrimary.ReadAllBytes(), production, PSVersion.Win7));
+            Version = version;
+            Deserialize(PhysStoreCrypto.DecryptPhysicalStore(TSPrimary.ReadAllBytes(), production, version));
             TSPrimary.Seek(0, SeekOrigin.Begin);
         }
 
@@ -287,7 +288,7 @@ namespace LibTSforge.PhysicalStore
         {
             if (TSPrimary.CanWrite && TSSecondary.CanWrite)
             {
-                byte[] data = PhysStoreCrypto.EncryptPhysicalStore(Serialize(), Production, PSVersion.Win7);
+                byte[] data = PhysStoreCrypto.EncryptPhysicalStore(Serialize(), Production, Version);
 
                 TSPrimary.SetLength(data.LongLength);
                 TSSecondary.SetLength(data.LongLength);
@@ -305,14 +306,14 @@ namespace LibTSforge.PhysicalStore
 
         public byte[] ReadRaw()
         {
-            byte[] data = PhysStoreCrypto.DecryptPhysicalStore(TSPrimary.ReadAllBytes(), Production, PSVersion.Win7);
+            byte[] data = PhysStoreCrypto.DecryptPhysicalStore(TSPrimary.ReadAllBytes(), Production, Version);
             TSPrimary.Seek(0, SeekOrigin.Begin);
             return data;
         }
 
         public void WriteRaw(byte[] data)
         {
-            byte[] encrData = PhysStoreCrypto.EncryptPhysicalStore(data, Production, PSVersion.Win7);
+            byte[] encrData = PhysStoreCrypto.EncryptPhysicalStore(data, Production, Version);
 
             TSPrimary.SetLength(encrData.LongLength);
             TSSecondary.SetLength(encrData.LongLength);
